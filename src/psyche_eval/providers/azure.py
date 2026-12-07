@@ -2,6 +2,8 @@ import asyncio
 import json
 import os
 import logging
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Dict, List, Optional
 import httpx
 from pydantic import BaseModel
@@ -18,6 +20,8 @@ class AzureDeployment(BaseModel):
     api_version: Optional[str] = None  # per-deployment override
     endpoint_type: str = "azure_openai"  # "azure_openai" or "azure_ai"
     fixed_temperature: Optional[float] = None  # force specific temperature (e.g. GPT-5.2 only allows 1)
+    input_cost_per_million: Optional[float] = None  # USD, used only by `plan` cost estimates
+    output_cost_per_million: Optional[float] = None
 
 
 class AzureConfig(ProviderConfig):
@@ -25,6 +29,41 @@ class AzureConfig(ProviderConfig):
     api_version: str = "2024-05-01-preview"
     api_key_env: str = "AZURE_OPENAI_API_KEY"
     deployments: Dict[str, AzureDeployment]
+
+
+MAX_RETRY_AFTER_SECONDS = 120.0
+_exponential = wait_exponential(multiplier=1, min=4, max=30)
+
+
+def retry_after_seconds(response: httpx.Response) -> Optional[float]:
+    """Server-requested delay from retry-after-ms (Azure) or Retry-After (seconds or HTTP date)."""
+    headers = response.headers
+    try:
+        if headers.get("retry-after-ms"):
+            return max(0.0, float(headers["retry-after-ms"]) / 1000)
+        value = headers.get("retry-after")
+        if not value:
+            return None
+        try:
+            return max(0.0, float(value))
+        except ValueError:
+            when = parsedate_to_datetime(value)
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _wait_retry_after_or_exponential(retry_state) -> float:
+    """Honor the server's requested delay (capped); otherwise back off exponentially."""
+    outcome = retry_state.outcome
+    exc = outcome.exception() if outcome is not None else None
+    if isinstance(exc, httpx.HTTPStatusError):
+        delay = retry_after_seconds(exc.response)
+        if delay is not None:
+            return min(delay, MAX_RETRY_AFTER_SECONDS)
+    return _exponential(retry_state)
 
 
 class AzureProvider(ChatProvider):
@@ -59,7 +98,7 @@ class AzureProvider(ChatProvider):
 
     @retry(
         stop=stop_after_attempt(5),
-        wait=wait_exponential(multiplier=1, min=4, max=30),
+        wait=_wait_retry_after_or_exponential,
         retry=retry_if_exception(_retryable.__func__),
         reraise=True,
     )

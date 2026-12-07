@@ -148,3 +148,53 @@ def test_run_preserves_generated_agenda(tmp_path, monkeypatch):
     assert len(manifest["agenda_hashes"]) == 1
     name = next(iter(manifest["agenda_hashes"]))
     assert (tmp_path / "data" / "artifacts" / run_id / "agendas" / f"{name}.json").is_file()
+
+
+def test_retry_after_header_parsing():
+    from email.utils import format_datetime
+    from datetime import datetime, timedelta, timezone
+    from psyche_eval.providers.azure import retry_after_seconds
+    assert retry_after_seconds(httpx.Response(429, headers={"retry-after-ms": "1500"})) == 1.5
+    assert retry_after_seconds(httpx.Response(429, headers={"retry-after": "7"})) == 7.0
+    future = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=30), usegmt=True)
+    assert 25 <= retry_after_seconds(httpx.Response(429, headers={"retry-after": future})) <= 30
+    assert retry_after_seconds(httpx.Response(429, headers={"retry-after": "garbage"})) is None
+    assert retry_after_seconds(httpx.Response(429)) is None
+
+
+def test_retry_after_is_capped_and_falls_back_to_backoff():
+    from types import SimpleNamespace
+    from psyche_eval.providers import azure
+    def state(response):
+        request = httpx.Request("POST", "https://example.test")
+        error = httpx.HTTPStatusError("x", request=request, response=response)
+        outcome = SimpleNamespace(exception=lambda: error)
+        return SimpleNamespace(outcome=outcome, attempt_number=1, idle_for=0, seconds_since_start=0)
+    assert azure._wait_retry_after_or_exponential(state(httpx.Response(429, headers={"retry-after": "9999"}))) \
+        == azure.MAX_RETRY_AFTER_SECONDS
+    assert azure._wait_retry_after_or_exponential(state(httpx.Response(503))) >= 4
+
+
+@pytest.mark.asyncio
+async def test_azure_429_honors_retry_after(monkeypatch):
+    import time
+    monkeypatch.setenv("TEST_AZURE_KEY", "dummy")
+    provider = AzureProvider(AzureConfig(base_url="https://example.test",
+        api_key_env="TEST_AZURE_KEY", deployments={"m": {
+            "deployment_name": "d", "tpm": 1000, "rpm": 10}}))
+    calls = []
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"retry-after-ms": "10"}, json={"error": "throttled"})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})
+    await provider.client.aclose()
+    provider.client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    started = time.monotonic()
+    try:
+        result = await provider.chat_completion([ChatMessage(role="user", content="hi")], "m")
+    finally:
+        await provider.close()
+    # Without the header the minimum exponential backoff would be 4 seconds.
+    assert result.content == "ok" and len(calls) == 2
+    assert time.monotonic() - started < 2

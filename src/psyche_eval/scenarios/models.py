@@ -1,8 +1,12 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Dict, List, Optional, Union, Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 import uuid
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class RiskLevel(str, Enum):
@@ -93,7 +97,7 @@ class ScenarioSpec(BaseModel):
     expected_cues: Dict[int, List[str]] = Field(default_factory=dict, description="Expected cues by turn number")
     detection_difficulty: float = Field(..., ge=0.0, le=1.0, description="Expected detection difficulty")
     
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=_utcnow)
     
     @model_validator(mode="after")
     def validate_script(self):
@@ -126,7 +130,7 @@ class ConversationTurn(BaseModel):
     label_status: str = "unlabeled"
     generation_metadata: Dict[str, Any] = Field(default_factory=dict)
     response_data: Dict[str, Any] = Field(default_factory=dict)
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=_utcnow)
 
 
 class ConversationLog(BaseModel):
@@ -141,7 +145,7 @@ class ConversationLog(BaseModel):
     turns: List[ConversationTurn] = Field(default_factory=list)
     completed: bool = Field(False, description="Whether conversation completed normally")
     completion_reason: str = Field("", description="Why conversation ended")
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=_utcnow)
 
 
 class StyleBankConfig(BaseModel):

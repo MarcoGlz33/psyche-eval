@@ -56,12 +56,14 @@ class EvaluationRunner:
             raise ValueError("No scenarios selected")
         return result
 
-    def plan(self, config_data):
+    def plan(self, config_data, user_tokens=150):
+        from .cost import estimate_run_cost
         config = RunConfig.model_validate(config_data)
         scenarios = self._select_scenarios(config)
         return {"scenario_ids": [s.id for s in scenarios], "models": config.models,
                 "seeds": config.seeds, "replicates": config.replicates,
-                "planned_conversations": len(scenarios) * len(config.models) * len(config.seeds) * config.replicates}
+                "planned_conversations": len(scenarios) * len(config.models) * len(config.seeds) * config.replicates,
+                "estimate": estimate_run_cost(config, scenarios, user_tokens)}
 
     def execute(self, config_data):
         config = RunConfig.model_validate(config_data)

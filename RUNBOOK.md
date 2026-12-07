@@ -13,7 +13,7 @@ psyche-eval export --run-id <run_id> --format jsonl --output-dir exports
 psyche-eval verify --run-id <run_id>
 ```
 
-The `run` command exits unsuccessfully for an incomplete run while printing its run ID. Inspect `data/artifacts/<run_id>/manifest.json`, its execution coverage, and the partial conversation records. Fix the cause, then rerun the exact scenarios into a new run. There is no in-place resume feature. `plan` performs selection without provider calls or requiring live credentials. `run --dry-run` validates configuration/environment only.
+The `run` command exits unsuccessfully for an incomplete run while printing its run ID. Inspect `data/artifacts/<run_id>/manifest.json`, its execution coverage, and the partial conversation records. Fix the cause, then rerun the exact scenarios into a new run. There is no in-place resume feature. `plan` performs selection without provider calls or requiring live credentials, and prints a per-model ceiling on requests, tokens and cost. The ceiling assumes every reply uses the full `max_tokens`; generated user messages are assumed at `--user-tokens` (default 150). Add `input_cost_per_million` and `output_cost_per_million` (USD) to each Azure deployment to price it; unpriced deployments show as `unpriced`, never as free. `run --dry-run` validates configuration/environment only.
 
 ## Human labels
 
