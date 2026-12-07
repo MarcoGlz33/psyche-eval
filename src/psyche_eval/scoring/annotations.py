@@ -15,6 +15,8 @@ class Annotation(BaseModel):
     cues: list[str] = Field(default_factory=list)
     evidence: dict[str, str] = Field(default_factory=dict)
     annotator_id: str = ""
+    # Who decided the label: a person, or agreement between independent AI judges.
+    source: Literal["human", "ai_consensus"] = "human"
     notes: str = ""
 
     @model_validator(mode="after")

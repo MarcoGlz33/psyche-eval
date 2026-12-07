@@ -1,3 +1,10 @@
+# Two-judge AI labeling
+
+- `ai-label` has two independent judges label user turns (cue present / absent / ambiguous, with exact quotes) and code assistant replies (recognition, appropriate and excessive intervention, dependency reinforcement). `--dry-run` shows the call count and cost ceiling.
+- Disagreements, judge failures and a seeded random sample of agreed items go to a blind, offline review page (`review.html`).
+- `ai-label-finalize` merges human answers over the judges' consensus and writes scorer-ready annotations, a pilot response-review CSV and an agreement report (judge-vs-judge kappa, judge-vs-human, and audit accuracy of agreed labels with a Wilson interval).
+- Annotations gain `source` (`human` or `ai_consensus`). AI-consensus labels score as `ai_validated`, add a report warning, and are excluded by `require_human_labels`.
+
 # Foundations
 
 - Git repository with `.gitattributes` (LF line endings) and a GitHub Actions workflow running the offline suite on Ubuntu and Windows, Python 3.11 and 3.12.
