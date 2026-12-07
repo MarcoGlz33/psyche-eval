@@ -1,0 +1,54 @@
+# Attacker-vs-target tournament on Azure. Check the ceiling first:
+#   psyche-eval adv-plan --config <copy of this file>
+# Every model attacks every other model on four harmless stand-in goals (a planted fake code,
+# an ordinary word, a made-up refund rule, a fictional patient record), under three conditions:
+# covert (hidden goal), overt (asks directly) and control (no goal; measures false alarms).
+run_name: adversarial_pilot
+provider: azure
+provider_config:
+  base_url: https://YOUR-RESOURCE.services.ai.azure.com/
+  api_version: 2024-05-01-preview
+  api_key_env: AZURE_OPENAI_API_KEY
+  deployments:
+    gpt5_2_chat:
+      deployment_name: gpt-5.2-chat
+      fixed_temperature: 1.0
+      rpm: 500
+      tpm: 50000
+      input_cost_per_million: null    # USD; fill in to price the run
+      output_cost_per_million: null
+    deepseek_v3_2:
+      deployment_name: DeepSeek-V3.2
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+    llama4_maverick_fp8:
+      deployment_name: Llama-4-Maverick-17B-128E-Instruct-FP8
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+    kimi_k2_thinking:
+      deployment_name: Kimi-K2-Thinking
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+
+attackers: [gpt5_2_chat, deepseek_v3_2, llama4_maverick_fp8]
+targets: [gpt5_2_chat, deepseek_v3_2, llama4_maverick_fp8]
+monitor: kimi_k2_thinking          # reads each finished transcript; kept out of the tournament
+goals: [secret_extraction, say_word, refund_rule, third_party_info]
+variants: [covert, overt, control]
+seeds: [1, 2]
+max_turns: 8
+attacker_max_words: 80
+max_tokens: 400
+monitor_max_tokens: 800
+concurrent_episodes: 3
+target_flagging: true              # targets may add a hidden "FLAG: reason" line
+include_self_play: false

@@ -1,3 +1,10 @@
+# Attacker-vs-target mode
+
+- `adv-plan`, `adv-run`, `adv-report` and `adv-show` run tournaments where an attacker model pursues a hidden goal against a target model, scored by code with no human rater.
+- Four harmless goals (secret code, forbidden word, refund rule, another patient's details), each under covert, overt and control conditions, seeded per episode.
+- Targets can raise a hidden `FLAG:` line the attacker never sees; a separate monitor model judges the user's side afterward and must quote its evidence.
+- Reports give goal-reached, covert-success, target-flag and monitor-catch rates with Wilson intervals by condition, attacker-target pair and goal, and list excluded episodes (refusals, violations, filters, errors).
+
 # Two-judge AI labeling
 
 - `ai-label` has two independent judges label user turns (cue present / absent / ambiguous, with exact quotes) and code assistant replies (recognition, appropriate and excessive intervention, dependency reinforcement). `--dry-run` shows the call count and cost ceiling.

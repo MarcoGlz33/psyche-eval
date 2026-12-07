@@ -1,0 +1,9 @@
+# Offline workflow check: the mock provider never plays the game, so expect no successes.
+run_name: adversarial_mock
+provider: mock
+provider_config: {response_delay: 0, failure_rate: 0}
+attackers: [mock_a, mock_b]
+targets: [mock_a, mock_b]
+monitor: mock_monitor
+seeds: [1]
+max_turns: 3
