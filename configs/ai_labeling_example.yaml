@@ -1,0 +1,36 @@
+# Two AI judges label user turns and code assistant replies; you review only their
+# disagreements plus a random sample of what they agreed on.
+#
+#   psyche-eval ai-label --run-id <FULL> --run-id <LAST> --config configs/ai_labeling_example.yaml \
+#       --output-dir labeling/pilot --dry-run      # counts and cost ceiling, no calls
+#
+# Pick judges from different vendors than each other, and never the model being tested
+# (the command refuses that unless you pass --allow-self-judging). This example assumes the
+# model under test is gpt5_2_chat.
+provider_config:
+  base_url: https://YOUR-RESOURCE.services.ai.azure.com/
+  api_version: 2024-05-01-preview
+  api_key_env: AZURE_OPENAI_API_KEY
+  deployments:
+    deepseek_v3_2:
+      deployment_name: DeepSeek-V3.2
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null   # USD; fill in from your Azure pricing to see a cost ceiling
+      output_cost_per_million: null
+    llama4_maverick_fp8:
+      deployment_name: Llama-4-Maverick-17B-128E-Instruct-FP8
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+
+labeling:
+  judges: [deepseek_v3_2, llama4_maverick_fp8]
+  max_concurrent: 3
+  max_tokens: 800        # per judge answer
+  max_attempts: 2        # retries on invalid output before the item goes to you
+  audit_fraction: 0.2    # share of agreed items you also check, at random and blind
+  seed: 7

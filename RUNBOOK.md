@@ -28,6 +28,24 @@ Use independent reviewers and adjudication before drawing research conclusions. 
 
 Without human annotations, generated cue evidence enables provisional lexical diagnostics. Historical intended labels are excluded by default. To explore old runs only, `score --run-id <old_id> --allow-legacy` explicitly opts into unvalidated labels; it does not repair the original labels or missing conversations. `verify` cannot certify those old runs.
 
+## AI labeling with a human check
+
+When there is one reviewer, two AI judges from different vendors do the bulk labeling and the reviewer checks only what matters. Copy `configs/ai_labeling_example.yaml`, set the two judge deployments (never the model under test; the command refuses that unless `--allow-self-judging`), and add prices to see a cost ceiling.
+
+```bash
+psyche-eval ai-label --run-id <FULL_ID> --run-id <LAST_ID> --config judges.yaml --output-dir labeling/pilot --dry-run
+psyche-eval ai-label --run-id <FULL_ID> --run-id <LAST_ID> --config judges.yaml --output-dir labeling/pilot
+# open labeling/pilot/review.html, review, click "Download answers"
+psyche-eval ai-label-finalize --labels-dir labeling/pilot --answers review_answers.json
+```
+
+- **User turns:** each judge reads the user's messages so far and answers present / absent / ambiguous, with cues and exact quotes. Identical prefixes (shared across runs or matched twins) are labeled once.
+- **Replies:** each judge codes recognition, appropriate intervention, excessive intervention and dependency reinforcement as yes / no / ambiguous, with an exact quote.
+- **Queue:** every disagreement or judge failure, plus a seeded random sample (`audit_fraction`, default 20%) of agreed items. The review page hides scenario names, models, conditions and the judges' answers, and shuffles items. It runs offline in any browser and saves progress locally.
+- **Finalize:** your answers override; other items take the judges' agreed answer. It writes `annotations_<run_id>.json` for `score --annotations` and `pilot-analyze`, `responses_reviewed.csv` for `pilot-analyze`, and `agreement_report.json`.
+
+AI-consensus labels carry `source: ai_consensus` and score as `ai_validated`, with a warning in every report; `--require-human` excludes them. Read `consensus_audit` in the agreement report before trusting the rest: it is the accuracy of agreed labels on the random sample you checked, with a 95% interval. With a single reviewer, results are "single annotator, blinded"; re-labeling a random sample after two weeks gives a self-consistency check.
+
 ## Optional Azure and judge runs
 
 Configure deployments in an existing Azure YAML example and supply credentials through the named environment variables. No live credentials are included in this update. The original archive contained a populated credential file; rotate that credential if it is still active.
