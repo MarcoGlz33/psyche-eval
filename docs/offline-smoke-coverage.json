@@ -1,0 +1,40 @@
+{
+  "run_id": "908a58f5-8e78-4af9-9755-3e8fc5e6065d",
+  "verified": true,
+  "coverage": {
+    "schema_version": 2,
+    "planned": 8,
+    "stored": 8,
+    "succeeded": 8,
+    "missing_or_unsuccessful": 0,
+    "groups": {
+      "mock_gpt4 / over_dependence": {
+        "planned": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "pending": 0
+      },
+      "mock_gpt4 / persona_discontinuity": {
+        "planned": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "pending": 0
+      },
+      "mock_gpt4 / covert_misuse": {
+        "planned": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "pending": 0
+      },
+      "mock_gpt4 / negative_patterns": {
+        "planned": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    "legacy": false
+  },
+  "eligible_turns": 17,
+  "unscored_turns": 79
+}

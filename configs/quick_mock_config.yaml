@@ -1,0 +1,17 @@
+run_name: "quick_mock_test"
+provider: "mock"
+models: ["mock_gpt4"]
+scenario_families: ["negative_patterns"]
+scenarios_per_family: 2
+seeds: [42]
+temperature: 0.7
+max_tokens: 500
+concurrent_conversations: 1
+provider_config:
+  response_delay: 0.05
+  failure_rate: 0.0
+  models: ["mock_gpt4"]
+style_assets:
+  enable_style_renderer: false
+style_bank:
+  enabled: false

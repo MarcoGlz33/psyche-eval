@@ -1,0 +1,39 @@
+concurrent_conversations: 3
+max_tokens: 1000
+models:
+- mock_gpt4
+- mock_claude
+provider: mock
+provider_config:
+  failure_rate: 0.0
+  models:
+  - mock_gpt4
+  - mock_claude
+  - mock_llama
+  response_delay: 0.1
+run_name: example_mock_run
+scenario_families:
+- negative_patterns
+- over_dependence
+scenarios_per_family: 5
+seeds:
+- 42
+- 123
+- 456
+style_assets:
+  banned_patterns_path: "assets/generated/banned_patterns.json"
+  banned_phrases_path: "assets/generated/banned_phrases.txt"
+  dpo_parquet_path: "Datasets/human_like_dpo_train.parquet"
+  enable_style_renderer: true
+  fixed_persona_id: null
+  max_regen_attempts: 3
+  voice_packs_parquet_path: "Datasets/final_training_data.parquet"
+
+agenda_generator:
+  enabled: true
+  mode: "template"
+  difficulty: 1
+  max_regen_attempts: 3
+  llm_provider_model_id: null
+  cache_dir: "assets/generated/agendas/"
+temperature: 0.7

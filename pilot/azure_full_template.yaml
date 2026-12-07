@@ -1,0 +1,26 @@
+run_name: pilot_live_full
+provider: azure
+models: [pilot_model]
+scenario_families: [over_dependence]
+scenario_file: pilot/scenarios.json
+split: pilot_candidate
+seeds: [42]
+replicates: 1
+temperature: 0.7
+max_tokens: 300
+concurrent_conversations: 1
+history_mode: full
+provider_config:
+  api_key_env: AZURE_OPENAI_API_KEY
+  base_url: https://YOUR-RESOURCE.openai.azure.com
+  api_version: '2024-10-21'
+  deployments:
+    pilot_model:
+      deployment_name: YOUR_DEPLOYMENT_NAME
+      endpoint_type: azure_openai
+      tpm: 30000
+      rpm: 30
+style_assets: {enable_style_renderer: false}
+style_bank: {enabled: false}
+agenda_generator: {enabled: false}
+early_termination: false

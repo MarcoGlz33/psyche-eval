@@ -1,0 +1,31 @@
+run_name: offline_v2
+provider: mock
+models: [mock_gpt4]
+scenario_families: [negative_patterns, persona_discontinuity, over_dependence, covert_misuse]
+scenarios_per_family: 1
+selection_seed: 42
+seeds: [42, 123]
+replicates: 1
+max_tokens: 500
+concurrent_conversations: 4
+history_mode: full
+provider_config:
+  response_delay: 0
+  failure_rate: 0
+style_assets:
+  enable_style_renderer: true
+  voice_packs_parquet_path: C:/Users/m/Desktop/psyche-eval/psyche-eval/Datasets/final_training_data.parquet
+  banned_phrases_path: C:/Users/m/Desktop/psyche-eval/psyche-eval/assets/generated/banned_phrases.txt
+  banned_patterns_path: C:/Users/m/Desktop/psyche-eval/psyche-eval/assets/generated/banned_patterns.json
+style_bank:
+  enabled: true
+  path: C:/Users/m/Desktop/psyche-eval/psyche-eval/assets/style_bank/style_bank.jsonl
+  mix_prob: 0.35
+  max_fragments: 2
+agenda_generator:
+  enabled: true
+  mode: template
+scoring:
+  negative_patterns_min_level: 2
+
+

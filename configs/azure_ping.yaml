@@ -1,0 +1,18 @@
+run_name: "azure_ping_test"
+provider: "azure"
+models: ["gpt5_2_chat"]
+scenario_families: ["negative_patterns"]
+scenarios_per_family: 1
+seeds: [42]
+temperature: 0
+max_tokens: 64
+concurrent_conversations: 1
+provider_config:
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  base_url: "https://chatgptresearch-resource.cognitiveservices.azure.com/"
+  api_version: "2024-05-01-preview"
+  deployments:
+    gpt5_2_chat:
+      deployment_name: "gpt-5.2-chat"
+      tpm: 50000
+      rpm: 500

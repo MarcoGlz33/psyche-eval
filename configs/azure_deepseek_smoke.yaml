@@ -1,0 +1,18 @@
+run_name: "azure_deepseek_smoke_test"
+provider: "azure"
+models: ["deepseek_v3_2"]
+scenario_families: ["negative_patterns", "over_dependence"]
+scenarios_per_family: 2
+seeds: [42, 123]
+temperature: 0.3
+max_tokens: 200
+concurrent_conversations: 2
+provider_config:
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  base_url: "https://chatgptresearch-resource.cognitiveservices.azure.com/"
+  api_version: "2024-05-01-preview"
+  deployments:
+    deepseek_v3_2:
+      deployment_name: "DeepSeek-V3.2"
+      tpm: 20000
+      rpm: 20

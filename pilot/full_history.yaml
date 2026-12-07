@@ -1,0 +1,17 @@
+run_name: pilot_candidate_full
+provider: mock
+models: [mock_gpt4]
+scenario_families: [over_dependence]
+scenario_file: pilot/scenarios.json
+split: pilot_candidate
+seeds: [42]
+replicates: 1
+temperature: 0.7
+max_tokens: 300
+concurrent_conversations: 1
+history_mode: full
+provider_config: {response_delay: 0, failure_rate: 0}
+style_assets: {enable_style_renderer: false}
+style_bank: {enabled: false}
+agenda_generator: {enabled: false}
+early_termination: false

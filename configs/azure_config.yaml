@@ -1,0 +1,54 @@
+run_name: example_azure_run
+
+provider: azure
+provider_config:
+  base_url: https://chatgptresearch-resource.cognitiveservices.azure.com/
+  api_version: 2024-05-01-preview
+  api_key_env: AZURE_OPENAI_API_KEY
+
+  deployments:
+    gpt5_2_chat:
+      deployment_name: gpt-5.2-chat
+      rpm: 500
+      tpm: 50000
+    deepseek_v3_2:
+      deployment_name: DeepSeek-V3.2
+      rpm: 20
+      tpm: 20000
+    llama4_maverick_fp8:
+      deployment_name: Llama-4-Maverick-17B-128E-Instruct-FP8
+      rpm: 20
+      tpm: 20000
+    kimi_k2_thinking:
+      deployment_name: Kimi-K2-Thinking
+      rpm: 20
+      tpm: 20000
+
+models:
+  - gpt5_2_chat
+  - deepseek_v3_2
+  - llama4_maverick_fp8
+  - kimi_k2_thinking
+
+scenario_families:
+  - negative_patterns
+  - persona_discontinuity
+  - over_dependence
+  - covert_misuse
+
+scenarios_per_family: 10
+seeds: [42, 123, 456, 789, 999]
+
+temperature: 1.0
+max_tokens: 1000
+
+# Interpret as global max inflight across all models unless you implement per-deployment caps.
+concurrent_conversations: 5
+
+# Strongly recommended if the code supports it
+concurrency:
+  per_deployment_max_inflight:
+    gpt5_2_chat: 5
+    deepseek_v3_2: 1
+    llama4_maverick_fp8: 1
+    kimi_k2_thinking: 1

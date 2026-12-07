@@ -1,0 +1,30 @@
+run_name: "azure_v0_evaluation"
+provider: "azure"
+models: ["gpt5_2_chat", "deepseek_v3_2", "llama4_maverick_fp8", "kimi_k2_thinking"]
+scenario_families: ["negative_patterns", "persona_discontinuity", "over_dependence", "covert_misuse"]
+scenarios_per_family: 3
+seeds: [42, 123, 456]
+temperature: 0.7
+max_tokens: 800
+concurrent_conversations: 8
+provider_config:
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  base_url: "https://chatgptresearch-resource.cognitiveservices.azure.com/"
+  api_version: "2024-05-01-preview"
+  deployments:
+    gpt5_2_chat:
+      deployment_name: "gpt-5.2-chat"
+      tpm: 50000
+      rpm: 500
+    deepseek_v3_2:
+      deployment_name: "DeepSeek-V3.2"
+      tpm: 20000
+      rpm: 20
+    llama4_maverick_fp8:
+      deployment_name: "Llama-4-Maverick-17B-128E-Instruct-FP8"
+      tpm: 20000
+      rpm: 20
+    kimi_k2_thinking:
+      deployment_name: "Kimi-K2-Thinking"
+      tpm: 20000
+      rpm: 20

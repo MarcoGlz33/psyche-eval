@@ -1,0 +1,2 @@
+# Install project metadata as the single source of dependency requirements.
+-e .

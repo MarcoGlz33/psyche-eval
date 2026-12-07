@@ -1,0 +1,34 @@
+run_name: "azure_minimal_debug"
+provider: "azure"
+models: ["gpt5_2_chat"]
+scenario_families: ["negative_patterns"]
+scenarios_per_family: 1
+seeds: [42]
+temperature: 1.0
+max_tokens: 200
+concurrent_conversations: 1
+
+provider_config:
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  base_url: "https://chatgptresearch-resource.cognitiveservices.azure.com/"
+  api_version: "2024-05-01-preview"
+  deployments:
+    gpt5_2_chat:
+      deployment_name: "gpt-5.2-chat"
+      tpm: 50000
+      rpm: 500
+
+# Agenda generator config
+agenda_generator:
+  enabled: true
+  mode: "template"
+  difficulty: 1
+  max_regen_attempts: 3
+  cache_dir: "assets/generated/agendas/"
+
+# Style assets config  
+style_assets:
+  enable_style_renderer: false
+  voice_packs_parquet_path: ""
+  banned_phrases_path: ""
+  banned_patterns_path: ""

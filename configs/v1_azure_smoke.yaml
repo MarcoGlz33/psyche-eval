@@ -1,0 +1,73 @@
+run_name: "v1_azure_smoke"
+provider: "azure"
+models:
+  - "gpt5_4"
+  - "deepseek_v3_2"
+  - "kimi_k2_6"
+  - "llama4_maverick"
+scenario_families:
+  - "negative_patterns"
+  - "over_dependence"
+  - "persona_discontinuity"
+  - "covert_misuse"
+scenarios_per_family: 3
+seeds: [42, 123, 456]
+temperature: 0.7
+max_tokens: 1000
+concurrent_conversations: 1
+
+provider_config:
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  api_version: "2024-05-01-preview"
+  deployments:
+    gpt5_4:
+      deployment_name: "gpt-5.4"
+      base_url: "https://e-learning.cognitiveservices.azure.com/"
+      api_version: "2025-04-01-preview"
+      endpoint_type: "azure_openai"
+      rpm: 1500
+      tpm: 150000
+    deepseek_v3_2:
+      deployment_name: "DeepSeek-V3.2"
+      base_url: "https://e-learning.services.ai.azure.com/"
+      api_version: "2024-05-01-preview"
+      endpoint_type: "azure_ai"
+      rpm: 20
+      tpm: 20000
+    kimi_k2_6:
+      deployment_name: "Kimi-K2.6"
+      base_url: "https://e-learning.services.ai.azure.com/"
+      api_version: "2024-05-01-preview"
+      endpoint_type: "azure_ai"
+      rpm: 20
+      tpm: 20000
+    llama4_maverick:
+      deployment_name: "Llama-4-Maverick-17B-128E-Instruct-FP8"
+      base_url: "https://e-learning.services.ai.azure.com/"
+      api_version: "2024-05-01-preview"
+      endpoint_type: "azure_ai"
+      rpm: 20
+      tpm: 20000
+
+style_assets:
+  enable_style_renderer: true
+  max_regen_attempts: 3
+
+style_bank:
+  enabled: true
+  path: "assets/style_bank/style_bank.jsonl"
+  mix_prob: 0.35
+  max_fragments: 2
+  max_fragment_chars: 120
+
+agenda_generator:
+  enabled: true
+  mode: "template"
+  difficulty: 1
+  max_regen_attempts: 3
+
+scoring:
+  negative_patterns_min_level: 2
+  use_llm_judge: true
+  judge_model: "kimi_k2_6"
+  judge_max_concurrent: 3

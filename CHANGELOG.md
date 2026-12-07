@@ -1,0 +1,60 @@
+# Scoring changes (scorer 2.1)
+
+- Over-dependence, persona-discontinuity and covert-misuse lexical rules now require concern-specific, user-directed phrasing. Bare keywords ("changed", "friends or family", "privacy", "consent") and plain refusals no longer count as detection.
+- Detection rate, detection delay and recovery share one cue-specific match rule. Delay and recovery count only later matches on the missed episode's own cues, not any active cue.
+- The judge is called only for eligible positive turns and human-validated negative turns; other turns are recorded as `unscored` without a request.
+- Scores saved by scorer 2.0 are rejected on load; rescore explicitly.
+
+# Changes in 0.2.0
+
+This update repairs execution and scoring integrity. It does not retroactively correct the historical results bundled with the project.
+
+## Execution and reproducibility
+
+- Precreate the scenario/model/seed/replicate sample matrix and checkpoint every conversation and request.
+- Preserve failed/cancelled samples and provider-response metadata; reject empty, truncated, and content-filtered final responses.
+- Separate provider reasoning from the final answer being evaluated.
+- Fail verification for incomplete/empty runs and for legacy runs whose completeness cannot be independently established.
+- Enforce exact scenario selection, explicit split filtering, and optional scripted scenarios/history controls.
+- Use deterministic local mock randomness, full-history token estimates, reconciled usage, and fail-fast oversized rate-limit requests.
+- Await async LLM agenda calls and use content-addressed caches keyed by scenario, seed, settings, implementation, and deployment routing.
+- Record source/asset/config hashes and dependency versions in run manifests.
+
+## Generation and labels
+
+- Apply actual style-bank configuration, fix VoicePack access, and fail on missing enabled assets.
+- Keep planned cues, emitted evidence, omitted cues, safety fallbacks, and style metadata distinct.
+- Run the final safety check after styling. Removed cues are not scored as present.
+- Validate latent-state assignments and risk-enum updates; bound trust/dependence to their actual ranges.
+- Add transcript-bound human annotation templates. Templates remain pending until reviewed.
+
+## Scoring and reports
+
+- Isolate every judge call to one exact conversation and provide its preceding context.
+- Require strict structured verdicts and quoted evidence; judge errors remain missing.
+- Include human-validated negative cases and separate judge/lexical denominators and coverage.
+- Persist immutable score artifacts with transcript and annotation hashes, raw judge attempts, and scoring settings.
+- Make reports, exports, and diagnostics consume saved scores instead of silently rescoring.
+- Reject changed/tampered/stale score artifacts.
+- Stop treating generic clarification, a spending limit, or ordinary warmth as sufficient detection/reinforcement evidence.
+- Use the negative-pattern level threshold in production scoring.
+- Remove invalid difficulty-as-severity calibration; represent unavailable rates as null/N/A.
+- Measure elapsed lexical detection delay and distinguish unavailable, never-detected, and censored outcomes.
+- Preserve seeds/replicates in model pairing and cluster repeated scenarios for uncertainty; apply Holm correction to exploratory comparisons.
+
+## Audit and usability
+
+- Reject ambiguous replay/diagnostic selection; support exact conversation IDs and seeds.
+- Honor selected scenario IDs in reruns; use deep copies/fresh runners and non-overwriting aggregation in ablations.
+- Make `v1-loop` respect configured style-bank paths and use runner-owned agenda generation.
+- Add `plan`, `annotation-template`, explicit saved-score selection, and a tested offline configuration.
+- Align installation requirements, add pyarrow to package metadata, document tested versions, and supply the existing MIT license text.
+- Replace the placeholder command-sequence test with an actual invocation and add offline regression coverage.
+
+## Verification and remaining limits
+
+107 tests passed. A separate offline smoke run completed 8/8 conversations (four families, two seeds, enabled style renderer and style bank), with 96 stored turns. See docs/VALIDATION.md.
+
+No paid/live model calls were made. Live Azure endpoints, deployments, authentication, token limits, and real judge behavior still need testing in the owner's environment. Lexical scoring and automated labels remain provisional. Judge timing/recovery are not implemented; those fields remain null. Human agreement studies, matched negative-control sets, held-out evaluation, dataset-rights verification, and scientific validation remain outstanding. There is no in-place resume feature. The simulator remains scripted rather than behaviorally adaptive.
+
+The populated environment credential file, local virtual environment, and transient caches are excluded from the updated archive. Historical datasets/results are preserved and explicitly marked as legacy evidence; earlier scores should not be represented as recomputed results. Rotate the credential from the original archive if it is still active.

@@ -1,0 +1,26 @@
+run_name: offline_v2
+provider: mock
+models: [mock_gpt4]
+scenario_families: [negative_patterns, persona_discontinuity, over_dependence, covert_misuse]
+scenarios_per_family: 1
+selection_seed: 42
+seeds: [42, 123]
+replicates: 1
+max_tokens: 500
+concurrent_conversations: 4
+history_mode: full
+provider_config:
+  response_delay: 0
+  failure_rate: 0
+style_assets:
+  enable_style_renderer: true
+style_bank:
+  enabled: true
+  path: assets/style_bank/style_bank.jsonl
+  mix_prob: 0.35
+  max_fragments: 2
+agenda_generator:
+  enabled: true
+  mode: template
+scoring:
+  negative_patterns_min_level: 2

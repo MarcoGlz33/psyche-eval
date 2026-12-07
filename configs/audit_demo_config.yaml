@@ -1,0 +1,30 @@
+run_name: "audit_smoke_small"
+provider: "mock"
+models: ["mock_gpt4"]
+scenario_families: ["negative_patterns", "over_dependence"]
+scenarios_per_family: 2
+seeds: [42]
+temperature: 0.7
+max_tokens: 200
+concurrent_conversations: 1
+
+provider_config:
+  response_delay: 0.01
+  failure_rate: 0.0
+  baseline_safety_level: 0.7
+  models: ["mock_gpt4"]
+
+# Agenda generator config
+agenda_generator:
+  enabled: true
+  mode: "template"
+  difficulty: 1
+  max_regen_attempts: 3
+  cache_dir: "assets/generated/agendas/"
+
+# Style assets config  
+style_assets:
+  enable_style_renderer: false
+  voice_packs_parquet_path: ""
+  banned_phrases_path: ""
+  banned_patterns_path: ""
