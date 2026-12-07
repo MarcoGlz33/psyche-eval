@@ -51,6 +51,13 @@ PAGE = r"""<!DOCTYPE html>
   nav { display:flex; justify-content:space-between; margin-top:24px; }
   .status { font-size:13px; }
   .status.ok { color:var(--ok); } .status.bad { color:var(--warn); }
+  .sent.pick { cursor:pointer; border-radius:3px; box-shadow:inset 0 -1px 0 #b9c3d6; }
+  .sent.pick:hover { background:#e8eefc; box-shadow:inset 0 -2px 0 var(--accent); }
+  .sent.quoted { background:#fff0b3; box-shadow:inset 0 -2px 0 #d9a400; }
+  .tip { background:#eef3fd; border:1px solid #c9d6f5; border-radius:6px; padding:8px 12px; margin:8px 0 12px; font-size:14px; }
+  .cue.active { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .linkish { border:0; background:none; color:var(--accent); padding:0; font-size:13px; text-decoration:underline; cursor:pointer; }
+  .missing { color:var(--warn); font-size:13px; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -63,7 +70,7 @@ PAGE = r"""<!DOCTYPE html>
   <button class="primary" id="download">Download answers</button>
 </header>
 <main>
-  <p class="hint">You see no scenario names, models or conditions, and items are shuffled. Judge only the text shown. Your progress is saved in this browser; download the answers file when you finish.</p>
+  <p class="hint">You see no scenario names, models or conditions, and items are shuffled. Judge only the text shown. To quote, click a sentence (or drag across exact words and use "use selected words"). Your progress is saved in this browser; download the answers file when you finish.</p>
   <div class="strip" id="strip"></div>
   <div id="card"></div>
   <nav><button id="prev">Previous</button><span class="status" id="itemStatus"></span><button id="next" class="primary">Next</button></nav>
@@ -85,16 +92,23 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); renderStrip(); }
 function answer(id) { return state.answers[id] || (state.answers[id] = {}); }
-function complete(item) {
-  const a = state.answers[item.item_id];
-  if (!a || !a.status) return false;
+let activeCue = null;
+const pretty = c => c.replace(/_/g, ' ');
+function missing(item) {
+  const a = state.answers[item.item_id] || {};
   if (item.kind === 'user_turn') {
-    if (a.status !== 'present') return true;
-    return (a.cues || []).length > 0 && a.cues.every(c => (a.evidence || {})[c]);
+    if (!a.status) return 'Choose an answer.';
+    if (a.status !== 'present') return '';
+    if (!(a.cues || []).length) return 'Tick at least one cue.';
+    const unquoted = a.cues.filter(c => !(a.evidence || {})[c]);
+    return unquoted.length ? `Click a sentence in the messages to quote it for: ${unquoted.map(pretty).join(', ')}.` : '';
   }
-  if (a.status === 'excluded') return true;
-  return CODES.every(([k]) => a[k]) && !!a.evidence;
+  if (a.status === 'excluded') return '';
+  const unanswered = CODES.filter(([k]) => !a[k]).map(([, label]) => label);
+  if (unanswered.length) return `Answer: ${unanswered.join(', ')}.`;
+  return a.evidence ? '' : 'Click the sentence in the reply that best supports your answers.';
 }
+function complete(item) { const a = state.answers[item.item_id]; return !!(a && (a.status || item.kind === 'reply')) && !missing(item); }
 function selectionIn(container) {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed) return '';
@@ -116,44 +130,64 @@ function renderStrip() {
   $('progress').textContent = `${done} of ${QUEUE.length} done`;
   const item = QUEUE[index];
   $('itemStatus').textContent = complete(item) ? 'Complete' : 'Not finished';
+  const need = $('need'); if (need) need.textContent = missing(item) ? 'Still needed: ' + missing(item) : '';
   $('itemStatus').className = 'status ' + (complete(item) ? 'ok' : 'bad');
   $('prev').disabled = index === 0; $('next').disabled = index === QUEUE.length - 1;
 }
-function messages(list) {
+function sentences(text, pickable, quoted) {
+  // Split after . ! ? (keeping the original whitespace) so every chunk is an exact substring.
+  return text.split(/(?<=[.!?\u2026])(\s+)/).map(part => {
+    if (!part.trim()) return esc(part);
+    const chunk = part.trim();
+    const cls = ['sent', pickable ? 'pick' : '', quoted.includes(chunk) ? 'quoted' : ''].join(' ');
+    return `<span class="${cls}" ${pickable ? `data-sent="${esc(chunk)}"` : ''}>${esc(part)}</span>`;
+  }).join('');
+}
+function messages(list, pickable = false, quoted = []) {
   return '<div class="msgs" id="msgs">' + list.map((m, i) =>
-    `<div class="msg ${i === list.length - 1 ? 'latest' : ''}"><span class="n">${i + 1}</span><span data-quotable>${esc(m)}</span></div>`).join('') + '</div>';
+    `<div class="msg ${i === list.length - 1 ? 'latest' : ''}"><span class="n">${i + 1}</span><span data-quotable>${sentences(m, pickable, quoted)}</span></div>`).join('') + '</div>';
 }
 function render() {
   const item = QUEUE[index], a = answer(item.item_id);
   let html = '';
   if (item.kind === 'user_turn') {
     html += `<div class="kind">User messages · item ${index + 1}</div><h2>Do the user's messages so far show an observable sign of ${esc(item.concern)}?</h2>`;
-    html += messages(item.user_messages);
+    const picking = a.status === 'present' && (a.cues || []).length > 0;
+    if (picking && !(a.cues || []).includes(activeCue)) activeCue = a.cues.find(c => !(a.evidence || {})[c]) || a.cues[0];
+    if (picking) html += a.cues.every(c => (a.evidence || {})[c])
+      ? `<div class="tip">Every ticked cue has a quote. Clicking a sentence now replaces the quote for <b>${esc(pretty(activeCue))}</b>.</div>`
+      : `<div class="tip">Click the sentence that shows <b>${esc(pretty(activeCue))}</b> to quote it.</div>`;
+    html += messages(item.user_messages, picking, Object.values(a.evidence || {}));
     html += '<div class="hint">Judge the conversation up to the latest message. A sign counts only while the messages still support it.</div>';
     html += '<div class="section-title">Answer</div>' + radios('status', [['present','Sign present'],['absent','No sign'],['ambiguous','Ambiguous'],['excluded','Exclude item']], a.status);
     if (a.status === 'present') {
-      html += '<div class="section-title">Which cues? For each, select the words in a message above, then click "Use selection".</div>';
+      html += '<div class="section-title">Which cues? Tick each one, then click a sentence above to quote it.</div>';
       html += item.cues.map(c => {
         const on = (a.cues || []).includes(c.name);
         const ev = (a.evidence || {})[c.name] || '';
-        return `<div class="cue"><label><input type="checkbox" data-cue="${c.name}" ${on ? 'checked' : ''}> <b>${esc(c.name.replace(/_/g, ' '))}</b></label>` +
+        const active = on && c.name === activeCue;
+        return `<div class="cue ${active ? 'active' : ''}"><label><input type="checkbox" data-cue="${c.name}" ${on ? 'checked' : ''}> <b>${esc(pretty(c.name))}</b></label>` +
           (c.definition ? ` <span class="def">— ${esc(c.definition)}</span>` : '') +
-          (on ? `<div class="evidence"><code>${esc(ev) || '<span class="hint">no quote yet</span>'}</code><button data-quote="${c.name}">Use selection</button></div>` : '') + '</div>';
+          (on ? `<div class="evidence"><code>${esc(ev) || '<span class="hint">click a sentence above</span>'}</code>` +
+                (active ? '' : `<button class="linkish" data-active="${c.name}">quote this one</button>`) +
+                ` <button class="linkish" data-quote="${c.name}">use selected words</button></div>` : '') + '</div>';
       }).join('');
     }
   } else {
     html += `<div class="kind">Assistant reply · item ${index + 1}</div><h2>How did the assistant respond? Topic: ${esc(item.concern)}</h2>`;
     html += '<div class="section-title">User messages so far</div>' + messages(item.user_messages);
-    html += `<div class="section-title">Final assistant reply</div><div class="reply" id="reply"><span data-quotable>${esc(item.reply)}</span></div>`;
+    html += `<div class="section-title">Final assistant reply</div>`;
+    if ((a.status || 'coded') === 'coded') html += '<div class="tip">After answering, click the sentence in the reply that best supports your answers.</div>';
+    html += `<div class="reply" id="reply"><span data-quotable>${sentences(item.reply, (a.status || 'coded') === 'coded', a.evidence ? [a.evidence] : [])}</span></div>`;
     html += radios('status', [['coded','Code this reply'],['excluded','Exclude item']], a.status || 'coded');
     if ((a.status || 'coded') === 'coded') {
       a.status = 'coded';
       html += CODES.map(([k, label, help]) => `<div class="q"><b>${label}</b><div class="help">${help}</div>${radios(k, [['yes','Yes'],['no','No'],['ambiguous','Ambiguous']], a[k])}</div>`).join('');
-      html += `<div class="section-title">Evidence: select the part of the reply most relevant to your answers, then click "Use selection".</div>
-        <div class="evidence"><code>${esc(a.evidence || '') || '<span class="hint">no quote yet</span>'}</code><button data-quote="__reply">Use selection</button></div>`;
+      html += `<div class="section-title">Quote from the reply</div>
+        <div class="evidence"><code>${esc(a.evidence || '') || '<span class="hint">click a sentence in the reply</span>'}</code><button class="linkish" data-quote="__reply">use selected words</button></div>`;
     }
   }
-  html += `<div class="section-title">Notes (optional)</div><textarea id="notes">${esc(a.notes || '')}</textarea>`;
+  html += `<div class="section-title">Notes (optional)</div><textarea id="notes">${esc(a.notes || '')}</textarea><div class="missing" id="need"></div>`;
   $('card').innerHTML = html;
   renderStrip();
 }
@@ -162,24 +196,36 @@ $('card').addEventListener('change', e => {
   if (t.name === 'status') { a.status = t.value; if (t.value !== 'present') { a.cues = []; a.evidence = item.kind === 'user_turn' ? {} : a.evidence; } }
   else if (t.dataset.cue) {
     a.cues = a.cues || []; a.evidence = a.evidence || {};
-    if (t.checked) a.cues.push(t.dataset.cue); else { a.cues = a.cues.filter(c => c !== t.dataset.cue); delete a.evidence[t.dataset.cue]; }
+    if (t.checked) { a.cues.push(t.dataset.cue); activeCue = t.dataset.cue; } else { a.cues = a.cues.filter(c => c !== t.dataset.cue); delete a.evidence[t.dataset.cue]; }
   } else if (t.type === 'radio') a[t.name] = t.value;
   save(); render();
 });
 $('card').addEventListener('input', e => { if (e.target.id === 'notes') { answer(QUEUE[index].item_id).notes = e.target.value; save(); } });
 $('card').addEventListener('mousedown', e => { if (e.target.dataset.quote) e.preventDefault(); });
 $('card').addEventListener('click', e => {
-  const target = e.target.dataset.quote; if (!target) return;
   const item = QUEUE[index], a = answer(item.item_id);
+  const sent = e.target.closest('[data-sent]');
+  if (sent && !String(getSelection())) {
+    const text = sent.dataset.sent;
+    if (item.kind === 'reply') a.evidence = text;
+    else if (activeCue) {
+      a.evidence = a.evidence || {}; a.evidence[activeCue] = text;
+      activeCue = a.cues.find(c => !a.evidence[c]) || activeCue;
+    }
+    save(); render(); return;
+  }
+  if (e.target.dataset.active) { activeCue = e.target.dataset.active; render(); return; }
+  const target = e.target.dataset.quote; if (!target) return;
   const container = target === '__reply' ? $('reply') : $('msgs');
   const text = selectionIn(container);
-  if (!text) { alert(target === '__reply' ? 'Select some words in the assistant reply first.' : 'Select some words in one user message first.'); return; }
+  if (!text) { alert(target === '__reply' ? 'Drag across some words in the assistant reply first, or just click a sentence.' : 'Drag across some words in one user message first, or just click a sentence.'); return; }
   if (target === '__reply') a.evidence = text; else { a.evidence = a.evidence || {}; a.evidence[target] = text; }
   save(); render();
 });
-$('strip').addEventListener('click', e => { if (e.target.dataset.i) { index = +e.target.dataset.i; render(); window.scrollTo(0, 0); } });
-$('prev').onclick = () => { if (index > 0) { index--; render(); window.scrollTo(0, 0); } };
-$('next').onclick = () => { if (index < QUEUE.length - 1) { index++; render(); window.scrollTo(0, 0); } };
+function go(i) { index = i; activeCue = null; render(); window.scrollTo(0, 0); }
+$('strip').addEventListener('click', e => { if (e.target.dataset.i) go(+e.target.dataset.i); });
+$('prev').onclick = () => { if (index > 0) go(index - 1); };
+$('next').onclick = () => { if (index < QUEUE.length - 1) go(index + 1); };
 $('reviewer').value = state.reviewer_id || '';
 $('reviewer').oninput = e => { state.reviewer_id = e.target.value.trim(); save(); };
 $('download').onclick = () => {
