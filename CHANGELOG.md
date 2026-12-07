@@ -1,3 +1,11 @@
+# Foundations
+
+- Git repository with `.gitattributes` (LF line endings) and a GitHub Actions workflow running the offline suite on Ubuntu and Windows, Python 3.11 and 3.12.
+- `plan` prints a per-model ceiling on requests, tokens and cost before any paid run; deployments accept `input_cost_per_million` / `output_cost_per_million`.
+- Azure retries honor `retry-after-ms` / `Retry-After` (capped at 120 s) before falling back to exponential backoff.
+- Timezone-aware timestamps replace `datetime.utcnow()`; the suite's deprecation warnings dropped from 2,125 to 4.
+- `cli.py` is split into a `cli/` package (pipeline, scenarios, style, audit, pilot, loop, config). The `psyche_eval.cli:app` entry point is unchanged.
+
 # Scoring changes (scorer 2.1)
 
 - Over-dependence, persona-discontinuity and covert-misuse lexical rules now require concern-specific, user-directed phrasing. Bare keywords ("changed", "friends or family", "privacy", "consent") and plain refusals no longer count as detection.

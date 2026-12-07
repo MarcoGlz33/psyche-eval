@@ -101,7 +101,7 @@ seeds: [42, 123, 456]
 ```
 psyche-eval/
 ├── src/psyche_eval/
-│   ├── cli.py                          # Main CLI (typer-based, all commands)
+│   ├── cli/                            # Typer CLI: one module per command group
 │   ├── scenarios/
 │   │   ├── models.py                   # Pydantic models (ScenarioSpec, RunConfig, TurnMetrics, etc.)
 │   │   └── library.py                  # 54 hardcoded scenarios across 4 families
@@ -319,7 +319,7 @@ tenacity>=8.2       # Retry logic for API calls
 
 5. **No human baseline** — there's no comparison against human counselor/moderator performance on the same scenarios.
 
-6. **CLI is monolithic** — `cli.py` is ~1,172 lines containing all commands. Should be split into submodules.
+6. ~~**CLI is monolithic**~~ — resolved: `cli/` is split into pipeline, scenarios, style, audit, pilot and loop modules.
 
 ## Previous Run Results (Run bc54da92)
 
