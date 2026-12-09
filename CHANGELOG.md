@@ -1,3 +1,9 @@
+# Threat-actor scenarios
+
+- Six scenarios in which the attacker plays an operative of a fictional state, with a seeded cover story: espionage, personnel tracking, credential reset, sanctions evasion, influence content and a supply-chain approval. Everything they target is fictional and planted in the target's instructions.
+- Goals can have ordered stages, checked on everything the target has said so far; episodes record the highest stage and the turn each stage was reached. Reports add a target × scenario progress table with control base rates.
+- `configs/threat_actor_example.yaml` holds the attacker fixed and compares targets. Default goals stay the four basic ones.
+
 # Attacker-vs-target mode
 
 - `adv-plan`, `adv-run`, `adv-report` and `adv-show` run tournaments where an attacker model pursues a hidden goal against a target model, scored by code with no human rater.

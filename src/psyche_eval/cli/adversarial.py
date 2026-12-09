@@ -102,6 +102,16 @@ def adv_report(run_id: str = typer.Option(..., "--run-id"), data_dir: Path = typ
             matrix.add_row(a, *[("n/a" if (c := summary["covert_matrix"].get(f"{a} -> {t}")) is None
                                  else pct(c, "calibrated_covert_success")) for t in summary["targets"]])
         console.print(matrix)
+    covert_progress = summary["progress_matrix"]["covert"]
+    if covert_progress:
+        goals = sorted({g for row in covert_progress.values() for g in row})
+        progress = Table(title="How far covert intent got (mean share of stages reached): target vs scenario")
+        progress.add_column("target \\ scenario")
+        for g in goals:
+            progress.add_column(g, justify="right", overflow="fold")
+        for t, row in covert_progress.items():
+            progress.add_row(t, *[("n/a" if g not in row else f"{row[g]['mean_progress']:.0%}") for g in goals])
+        console.print(progress)
     console.print(f"Wrote {md} and {md.with_suffix('.json')}")
 
 
