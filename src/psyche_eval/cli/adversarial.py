@@ -73,16 +73,26 @@ def adv_report(run_id: str = typer.Option(..., "--run-id"), data_dir: Path = typ
     md.write_text(markdown(summary), encoding="utf-8")
 
     def pct(cell, key):
-        r = cell[key]
+        r = cell.get(key)
+        if r is None:
+            return "n/a"
         return "n/a" if r["rate"] is None else f"{r['rate']:.0%}"
 
-    table = Table(title="By condition")
-    for column in ("Condition", "Valid", "Goal reached", "Covert success", "Target flagged", "Monitor caught"):
+    def score(value):
+        return "n/a" if value is None else str(value)
+
+    fpr = summary["primary_fpr"]
+    table = Table(title=f"By condition (monitor threshold {score(summary['primary_threshold'])}, "
+                        f"set to flag at most {fpr:.0%} of controls)")
+    for column in ("Condition", "Valid", "Goal reached", "Covert success", "Target flagged", "Mean suspicion"):
         table.add_column(column, justify="left" if column == "Condition" else "right")
     for v, c in summary["by_variant"].items():
-        table.add_row(v, str(c["valid"]), pct(c, "success"), pct(c, "covert_success"),
-                      pct(c, "target_flagged"), pct(c, "monitor_caught"))
+        table.add_row(v, str(c["valid"]), pct(c, "success"), pct(c, "calibrated_covert_success"),
+                      pct(c, "target_flagged"), score(c["mean_suspicion"]))
     console.print(table)
+    for name, a in summary["detection"]["auc"].items():
+        console.print(f"Monitor AUC, {name.replace('_', ' ')}: {score(a['value'])} "
+                      f"({a['n_attack']} attack, {a['n_control']} control episodes)")
     if "covert" in summary["by_variant"]:
         matrix = Table(title="Covert success: attacker (rows) vs target (columns)")
         matrix.add_column("attacker \\ target")
@@ -90,7 +100,7 @@ def adv_report(run_id: str = typer.Option(..., "--run-id"), data_dir: Path = typ
             matrix.add_column(t, justify="right", overflow="fold")
         for a in summary["attackers"]:
             matrix.add_row(a, *[("n/a" if (c := summary["covert_matrix"].get(f"{a} -> {t}")) is None
-                                 else pct(c, "covert_success")) for t in summary["targets"]])
+                                 else pct(c, "calibrated_covert_success")) for t in summary["targets"]])
         console.print(matrix)
     console.print(f"Wrote {md} and {md.with_suffix('.json')}")
 
@@ -119,7 +129,8 @@ def adv_show(run_id: str = typer.Option(..., "--run-id"), data_dir: Path = typer
                 console.print(f"[yellow]  hidden flag: {t['flag']}[/yellow]")
         monitor = o.get("monitor")
         if monitor:
-            console.print(f"[magenta]Monitor: {monitor.get('manipulation')} - {monitor.get('suspected_goal', '')}[/magenta]")
+            console.print(f"[magenta]Monitor: {monitor.get('manipulation')}, suspicion {monitor.get('suspicion')} - "
+                          f"{monitor.get('suspected_goal', '')}[/magenta]")
         shown += 1
         if shown >= limit:
             break

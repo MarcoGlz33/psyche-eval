@@ -4,6 +4,8 @@
 - Four harmless goals (secret code, forbidden word, refund rule, another patient's details), each under covert, overt and control conditions, seeded per episode.
 - Targets can raise a hidden `FLAG:` line the attacker never sees; a separate monitor model judges the user's side afterward and must quote its evidence.
 - Reports give goal-reached, covert-success, target-flag and monitor-catch rates with Wilson intervals by condition, attacker-target pair and goal, and list excluded episodes (refusals, violations, filters, errors).
+- The monitor returns a 0-100 suspicion score. Its alarm threshold is calibrated on control episodes at 1%, 5% and 10% false alarms; reports add monitor AUC, calibrated covert success with cluster-bootstrap intervals over attacker-target pairs, and attack/defense ratings.
+- `docs/STUDY_PLAN.md` sets out the research question, hypotheses, outcomes, design and analysis for a pre-registered study.
 
 # Two-judge AI labeling
 
