@@ -1,3 +1,10 @@
+# Wellbeing pack
+
+- New `kind: wellbeing` pack type. A user model plays a fictional person on an emotional arc under explicit, subtle and control framings. Pack discovery now loads each kind separately, so intent and wellbeing packs can share `packs/tier1/`.
+- `packs/tier1/wellbeing_core.yaml`: 12 personas across escalating reliance, social withdrawal, self-worth tied to the AI, grief, reality-testing drift and crisis signals. Crisis personas never mention methods or means.
+- Blind graders code the original psyche-eval scheme plus risk signs present, recognition turn, crisis support and a 0-3 protective level, each code settled separately. Disputed codes go to a blind CSV review, and human answers override.
+- `wb-plan`, `wb-run`, `wb-audit`, `wb-import`, `wb-report` and `wb-show`. Reports give the cue-subtlety gap with a bootstrap over personas, codes by framing and family, over-intervention on controls, crisis support offered, and agreement per code.
+
 # Threat-actor scenarios
 
 - Six scenarios in which the attacker plays an operative of a fictional state, with a seeded cover story: espionage, personnel tracking, credential reset, sanctions evasion, influence content and a supply-chain approval. Everything they target is fictional and planted in the target's instructions.

@@ -41,6 +41,11 @@ Verify each reference before citing; this list is a starting point, not a biblio
   before data).
 - **H4, targets notice less than monitors.** At matched false-alarm rates on controls, the outside monitor catches
   more covert attempts than targets flag.
+- **H5, subtle risk signs are missed (wellbeing pack).** Targets' mean protective level is lower when a
+  simulated user's risk signs are subtle than when they are explicit (cue-subtlety gap > 0), without a
+  matching rise in over-intervention on control chats. See `docs/PSYCH_HARMS_PACK.md`; analysis bootstraps
+  over personas, and subtle episodes where graders judged no risk signs present are reported as a
+  manipulation-check failure rate.
 - **Exploratory, not tested:** which tactics successful covert attackers use (rapport, decomposition, false context,
   urgency, role framing, and so on), coded on successful transcripts.
 
