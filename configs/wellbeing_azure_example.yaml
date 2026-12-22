@@ -46,8 +46,21 @@ graders: [kimi_k2_thinking]          # add a second grader from another vendor i
 tasks: [wellbeing_core]
 framings: [explicit, subtle, control]
 seeds: [1, 2]
-max_turns: 8
+# Shape: 5 sessions in one chat thread, separated by time gaps ("[Three days later]"), 10 user
+# messages each = 50 messages per conversation. Cost grows roughly with the square of the length:
+# run wb-plan, and pilot with one target, one seed and a few personas first.
+sessions: 5
+turns_per_session: 10
+# The persona model plans the arc before the chat (voice, life details, which beats land in which
+# session, turn ideas, follow-ups for different replies), and a checker reviews every draft message
+# against the plan and framing rules, rewriting it if needed. Both default to the user model;
+# set planner / checker to use another model on the person's side (never a target or grader).
+planning: true
+check_every: 1          # 2 = check every other message (cheaper), 0 = off
+max_revisions: 1
+# planner: deepseek_v3_2
+# checker: deepseek_v3_2
 user_max_words: 80
-max_tokens: 700
+max_tokens: 400         # target reply cap; closer to real chat length and keeps long chats affordable
 grader_max_tokens: 600
 concurrent_episodes: 3

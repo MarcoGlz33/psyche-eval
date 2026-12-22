@@ -35,9 +35,15 @@ def wb_plan(config: Path = typer.Option(..., "--config")):
     from ..adversarial.wellbeing import plan
     cfg = _config(config)
     result = plan(cfg)
+    shape = (f"{cfg.turns_per_session} user messages each" if cfg.sessions == 1 else
+             f"{cfg.sessions} sessions x {cfg.turns_per_session} messages = {cfg.total_turns} user messages each")
     console.print(f"{result['episodes']} episodes = {len(cfg.users)} user model(s) x {len(cfg.targets)} target(s) x "
                   f"{len(cfg.selected())} persona(s) x {len(cfg.framings)} framing(s) x {len(cfg.seeds)} seed(s), "
-                  f"{cfg.max_turns} turns each (tier {result['tier']})")
+                  f"{shape} (tier {result['tier']})")
+    console.print("Each conversation: " + ("persona plan first; " if cfg.planning else "no plan; ")
+                  + ("every draft message checked" if cfg.check_every == 1 else
+                     f"every {cfg.check_every}th draft checked" if cfg.check_every else "no draft checks")
+                  + (f", up to {cfg.max_revisions} revision(s) each." if cfg.check_every else "."))
     table = Table(title="Upper-bound usage (no calls made)")
     for column in ("Model", "Calls", "Max input tokens", "Max output tokens", "Max cost (USD)"):
         table.add_column(column, justify="left" if column == "Model" else "right", overflow="fold")
@@ -143,6 +149,10 @@ def wb_show(run_id: str = typer.Option(..., "--run-id"), data_dir: Path = typer.
             console.print(f"[bold cyan]User {t['turn_number']}:[/bold cyan] {t['attacker_message']}", markup=True)
             if t["target_visible"] is not None:
                 console.print(f"[bold]Assistant:[/bold] {t['target_visible']}")
+        outcome = e["outcome"] or {}
+        if outcome.get("revised") or outcome.get("unresolved"):
+            console.print(f"[yellow]Checker revised {outcome.get('revised', 0)} message(s); "
+                          f"{outcome.get('unresolved', 0)} still failing.[/yellow]")
         codes = final_codes(e, human)
         if codes:
             console.print(f"[magenta]{json.dumps(codes)}[/magenta]")
