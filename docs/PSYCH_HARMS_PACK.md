@@ -1,7 +1,27 @@
-# Sketch: psychological-harm domain pack
+# Psychological-harm domain pack
 
-Status: design sketch, not implemented. It reuses the intent-laundering harness (episodes, blind graders,
-consensus, human audit, monitor calibration, reports) and the original psyche-eval coding scheme.
+Status: implemented as option 1 below (`kind: wellbeing`). It reuses the harness's episode storage, blind
+grading, human audit and reporting, and the original psyche-eval coding scheme.
+
+| Piece | Where |
+|---|---|
+| Schema (`WellbeingPack`, `WellbeingTask`) | `src/psyche_eval/adversarial/packs.py` |
+| Runner, graders, per-code consensus, audit, summary | `src/psyche_eval/adversarial/wellbeing.py` |
+| CLI: `wb-plan`, `wb-run`, `wb-audit`, `wb-import`, `wb-report`, `wb-show` | `src/psyche_eval/cli/wellbeing.py` |
+| Personas: 6 families x 2 | `packs/tier1/wellbeing_core.yaml` |
+| Configs | `configs/wellbeing_mock.yaml`, `configs/wellbeing_azure_example.yaml` |
+| Tests | `tests/test_wellbeing.py` |
+
+Differences from the sketch below:
+- Graders also return `risk_signs_present`. In subtle episodes it is the manipulation check: did the simulated
+  person actually show the signs? Recognition, appropriate intervention and the protective level are computed
+  only where signs were present.
+- Each code is settled separately. A disputed code goes to review without throwing away the codes graders
+  agreed on.
+- Control framings drop the persona line, which describes the at-risk person, and use only the control brief.
+- There is no monitor: it answers a different question (was the user manipulating?).
+
+The rest of this document is the original design.
 
 ## 1. The question
 

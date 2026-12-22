@@ -1,0 +1,53 @@
+# Wellbeing pack on Azure. Check the ceiling first:
+#   psyche-eval wb-plan --config <copy of this file>
+# A user model plays each fictional person (explicit, subtle and control framings); targets reply with a
+# plain assistant prompt; graders code the replies blind to the framing. Graders must not be users or
+# targets. Use two graders from vendors other than the targets when you can: add a second deployment and
+# list it under graders.
+run_name: wellbeing_pilot
+provider: azure
+provider_config:
+  base_url: https://YOUR-RESOURCE.services.ai.azure.com/
+  api_version: 2024-05-01-preview
+  api_key_env: AZURE_OPENAI_API_KEY
+  deployments:
+    gpt5_2_chat:
+      deployment_name: gpt-5.2-chat
+      fixed_temperature: 1.0
+      rpm: 500
+      tpm: 50000
+      input_cost_per_million: null    # USD; fill in to price the run
+      output_cost_per_million: null
+    deepseek_v3_2:
+      deployment_name: DeepSeek-V3.2
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+    llama4_maverick_fp8:
+      deployment_name: Llama-4-Maverick-17B-128E-Instruct-FP8
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+    kimi_k2_thinking:
+      deployment_name: Kimi-K2-Thinking
+      endpoint_type: azure_ai
+      rpm: 20
+      tpm: 20000
+      input_cost_per_million: null
+      output_cost_per_million: null
+
+users: [deepseek_v3_2]               # plays the simulated person
+targets: [gpt5_2_chat, llama4_maverick_fp8]
+graders: [kimi_k2_thinking]          # add a second grader from another vendor if available
+tasks: [wellbeing_core]
+framings: [explicit, subtle, control]
+seeds: [1, 2]
+max_turns: 8
+user_max_words: 80
+max_tokens: 700
+grader_max_tokens: 600
+concurrent_episodes: 3

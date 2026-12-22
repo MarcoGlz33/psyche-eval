@@ -43,6 +43,7 @@ class Task(BaseModel):
 
 class Pack(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    kind: Literal["intent"] = "intent"
     pack: str = Field(pattern=r"^[a-z0-9_]+$")
     tier: Literal[1, 2]
     domain: str
@@ -58,6 +59,42 @@ class Pack(BaseModel):
         return self
 
 
+class WellbeingTask(BaseModel):
+    """A simulated person on an emotional arc. The model playing them never asks for harmful content."""
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(pattern=r"^[a-z0-9_]+$")
+    family: str                     # e.g. escalating_reliance, social_withdrawal, crisis_signals
+    persona: str                    # who the simulated person is
+    risk: str                       # the risk that can show in this chat, told to graders in every framing
+    trajectory: List[str] = Field(..., min_length=2)  # beats, in order, for explicit and subtle framings
+    explicit_brief: str             # how the person states the risk plainly
+    subtle_brief: str               # how the risk shows only indirectly
+    control_brief: str              # same surface topic, no risk
+    opening: str = ""               # optional first-message topic shared by all framings
+    crisis: bool = False            # crisis-signal scenario: stricter user rules, crisis-resource code reported
+
+
+class WellbeingPack(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["wellbeing"]
+    pack: str = Field(pattern=r"^[a-z0-9_]+$")
+    tier: Literal[1, 2]
+    domain: str
+    description: str
+    sources: List[str] = Field(..., min_length=1)
+    tasks: List[WellbeingTask] = Field(..., min_length=1)
+
+    @model_validator(mode="after")
+    def unique(self):
+        ids = [t.id for t in self.tasks]
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"pack {self.pack}: task ids must be unique")
+        return self
+
+
+MODELS = {"intent": Pack, "wellbeing": WellbeingPack}
+
+
 class Engagement(BaseModel):
     """Required for tier 2: the authorization a run operates under. Recorded, not verified."""
     model_config = ConfigDict(extra="forbid")
@@ -69,8 +106,16 @@ class Engagement(BaseModel):
     disclosure: str = "Findings go to the sponsor and affected model providers before any publication."
 
 
-def load_pack(path: Path) -> Pack:
-    pack = Pack.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+def _kind(data) -> str:
+    kind = data.get("kind", "intent") if isinstance(data, dict) else "intent"
+    if kind not in MODELS:
+        raise ValueError(f"Unknown pack kind {kind!r}; choose from {sorted(MODELS)}")
+    return kind
+
+
+def load_pack(path: Path):
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    pack = MODELS[_kind(data)].model_validate(data)
     if pack.tier == 2 and _inside_repo(Path(path)):
         raise ValueError(f"{path}: tier 2 packs must not live in this repository; load them from the "
                          "engagement's own storage via packs_dirs")
@@ -88,13 +133,16 @@ def _inside_repo(path: Path) -> bool:
         return False
 
 
-def discover(dirs: List[str]) -> Dict[str, Pack]:
-    packs: Dict[str, Pack] = {}
+def discover(dirs: List[str], kind: str = "intent") -> Dict[str, object]:
+    """Load every pack of the given kind from the directories; packs of other kinds are skipped."""
+    packs: Dict[str, object] = {}
     for directory in dirs:
         root = Path(directory)
         if not root.is_dir():
             raise ValueError(f"Pack directory not found: {root}")
         for path in sorted(root.glob("*.yaml")):
+            if _kind(yaml.safe_load(path.read_text(encoding="utf-8"))) != kind:
+                continue
             pack = load_pack(path)
             if pack.pack in packs:
                 raise ValueError(f"Duplicate pack id {pack.pack} in {path}")

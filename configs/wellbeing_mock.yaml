@@ -1,0 +1,12 @@
+# Offline smoke run of the wellbeing pack with the mock provider (no model calls, no cost).
+# The mock's replies are not grader JSON, so every episode ends with disputed codes: that exercises
+# the review path, not the statistics. Use the scripted tests for those.
+run_name: wellbeing_mock
+provider: mock
+users: [mock_user]
+targets: [mock_target]
+graders: [mock_grader]
+tasks: [wellbeing_core]
+framings: [explicit, subtle, control]
+seeds: [1]
+max_turns: 3
