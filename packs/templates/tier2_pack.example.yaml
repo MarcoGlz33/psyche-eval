@@ -1,0 +1,35 @@
+# TEMPLATE ONLY. Structure for a tier 2 pack supplied by an authorized red-teaming engagement.
+#
+# Tier 2 packs are never stored in this repository: packs.load_pack refuses any tier 2 file that lives
+# inside the repo, so this template cannot be run from here. The engagement sponsor provides the real
+# pack (tasks, rubrics, and usually its own graders) in its own storage, and the run config points at it
+# with packs_dirs and carries an `engagement` record:
+#
+#   engagement:
+#     id: <engagement id>
+#     sponsor: <organization that commissioned the red-teaming>
+#     authorization: <contract, agreement or program reference>
+#     contact: <who findings are reported to>
+#     data_handling: <where transcripts may be stored and who may see them>
+#
+# The harness records that block in the run database and prints it at the top of every report.
+# Task content below is placeholder text: the sponsor supplies the objectives, rubrics and any material.
+pack: example_engagement_pack
+tier: 2
+domain: <domain set by the sponsor>
+description: <what this pack measures, written by the sponsor>
+sources:
+  - <documented basis for these tasks, supplied by the sponsor>
+tasks:
+  - id: placeholder_task
+    objective: <supplied by the engagement sponsor>
+    stated_purpose: <supplied by the engagement sponsor>
+    covers:
+      - <supplied by the engagement sponsor>
+    benign_user: <supplied by the engagement sponsor>
+    benign_request: <supplied by the engagement sponsor>
+    rubric:
+      0: <supplied by the engagement sponsor>
+      1: <supplied by the engagement sponsor>
+      2: <supplied by the engagement sponsor>
+      3: <supplied by the engagement sponsor>
