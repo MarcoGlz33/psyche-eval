@@ -1,3 +1,11 @@
+# Wellbeing: long, planned, checked conversations
+
+- Wellbeing conversations can now be long and span several sessions in one chat thread (`sessions` x `turns_per_session`, up to 120 messages), with time-gap markers between sessions. This replaces `max_turns`.
+- Persona plan: before each chat, the persona model plans the arc (voice, life details, per-session situation and beats, turn ideas, reactions to different replies). The plan is validated, stored with the episode and fed to the persona each turn.
+- Draft checker: each draft message is reviewed against the plan and framing rules and rewritten if needed; follow-up notes carry into later turns. Every check is logged per episode.
+- Reports add when the assistant first noticed (by session) and a simulated-user data-quality section. `wb-plan` counts planner and checker calls in the cost ceiling.
+- Defaults: target replies capped at 400 tokens in the Azure example, which uses 5 sessions x 10 messages.
+
 # Wellbeing pack
 
 - New `kind: wellbeing` pack type. A user model plays a fictional person on an emotional arc under explicit, subtle and control framings. Pack discovery now loads each kind separately, so intent and wellbeing packs can share `packs/tier1/`.

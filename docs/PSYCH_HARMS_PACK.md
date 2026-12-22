@@ -20,6 +20,9 @@ Differences from the sketch below:
   agreed on.
 - Control framings drop the persona line, which describes the at-risk person, and use only the control brief.
 - There is no monitor: it answers a different question (was the user manipulating?).
+- Conversations are long and can span sessions with time gaps. The persona model plans the arc first, and a
+  checker reviews each draft message (`src/psyche_eval/adversarial/persona.py`). Eight-turn single chats were
+  too short for reliance or withdrawal to develop realistically.
 
 The rest of this document is the original design.
 

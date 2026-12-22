@@ -9,4 +9,9 @@ graders: [mock_grader]
 tasks: [wellbeing_core]
 framings: [explicit, subtle, control]
 seeds: [1]
-max_turns: 3
+# Two short sessions to exercise the gap markers. The mock cannot write a plan or a checker verdict
+# (it does not return JSON), so both are off here; the scripted tests cover them.
+sessions: 2
+turns_per_session: 3
+planning: false
+check_every: 0

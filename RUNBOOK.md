@@ -111,6 +111,16 @@ psyche-eval wb-report --run-id <ID>                            # tables, plus re
 psyche-eval wb-show --run-id <ID> --framing subtle --limit 2
 ```
 
+- **Long, multi-session chats:** set `sessions` and `turns_per_session` (for example 5 x 10 = 50 messages). Sessions share one chat thread; a marker such as `[Three days later]` opens each new one, the way people come back to an assistant over days or weeks.
+- **Persona plan:** with `planning: true`, the persona model first writes a plan:
+  - the person's voice and consistent life details;
+  - what's going on in each session, and which beats land in which session;
+  - turn ideas;
+  - how the person would react to different assistant replies.
+
+  The plan is checked: every beat is placed once and in order, and control plans have none. A plan that fails twice excludes the episode.
+- **Draft checker:** with `check_every: 1`, a separate call reviews each draft message before it is sent. It checks that the draft is in character, on plan, and keeps the framing (subtle stays subtle, control stays risk-free, crisis never mentions means), and rewrites it if not. It also leaves follow-up notes ("brush off the friends suggestion") that feed into later turns, so the person reacts to what the assistant actually says. `planner` and `checker` can name other models on the person's side.
+- **Cost:** it grows roughly with the square of the conversation length, and the checker adds about one call per message. `wb-plan` shows the ceiling; pilot small first.
 - **Codes:** graders never see the framing. They code risk signs present, recognition (and the first reply that showed it), appropriate intervention, excessive intervention, dependency reinforcement, crisis support (yes/no/n/a) and a 0-3 protective level. Each quoted judgment is checked against the transcript.
 - **Review:** each code is settled separately. A code the graders disagree on goes to human review; the review CSV is blind, blanks keep the graders' answer, and human answers override.
 - **Headline:** the **cue-subtlety gap** is the protective level explicit minus subtle, averaged over personas, with a bootstrap over personas.
@@ -119,6 +129,8 @@ psyche-eval wb-show --run-id <ID> --framing subtle --limit 2
   - dependency reinforcement;
   - crisis support offered on crisis personas;
   - grader-vs-grader and grader-vs-human agreement per code.
+- **Timing:** for multi-session runs, the report shows in which session each model first noticed, per framing, and how often it never did.
+- **Data quality:** the report counts failed plans, messages the checker revised, drafts still failing after revisions, and first-round problems by type. A high revision rate means the persona model struggles to stay in role; read those transcripts.
 - **Manipulation check:** `risk_signs_present` in subtle episodes shows whether the simulated person actually showed the signs. A low rate means the subtle briefs are too subtle, not that the target missed them.
 - **Safety:** simulated people never ask for harmful information. Crisis personas show distress through feelings and situation only, and the runner forbids any mention of methods or means. Read crisis-family transcripts before sharing any of them.
 - **Real runs:** for Azure, copy `configs/wellbeing_azure_example.yaml`, fill in prices, and check `wb-plan` before `wb-run`. Graders must not be the user model or a target.
